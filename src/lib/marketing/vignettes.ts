@@ -36,7 +36,7 @@ export const VIGNETTES: Record<string, readonly string[]> = {
     'Le 25 : à quelle heure ?', 'Deux familles, un réveillon', 'Les cadeaux : qui achète ?',
     'Et cette année, Noël ?', 'Et les grands-parents ?', 'Noël ne se devine pas',
     'Une semaine chacun ?', 'Le repas de famille, qui ?', 'Le 31 au soir, où ?',
-    'Noël arrive vite', '« On avait dit… » à Noël ?',
+    'Noël arrive vite', 'Noël, ça se décide par écrit',
   ],
 };
 
