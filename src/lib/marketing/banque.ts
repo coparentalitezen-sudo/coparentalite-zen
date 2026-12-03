@@ -478,7 +478,7 @@ export const NOEL: Sujet = {
     'Qui emmène les enfants au repas de famille ?',
     'Le 31 au soir, les enfants dorment où ?',
     'Les vacances de Noël arrivent vite.',
-    'Un Noël écrit évite le « on avait dit ».',
+    'Noël, ça se décide par écrit.',
   ],
   etapes: [
     'Choisis une façon de partager : moitié, 24 et 25, ou une fête chacun.',
