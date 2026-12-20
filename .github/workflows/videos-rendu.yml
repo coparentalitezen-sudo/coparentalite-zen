@@ -110,7 +110,7 @@ jobs:
         run: |
           DATE_RELANCE="$(npx tsx -e "import { DEBUT_RELANCE } from './src/lib/marketing/campagne-2027'; console.log(DEBUT_RELANCE)")"
           AUJOURDHUI="$(TZ=Europe/Paris date +%F)"
-          if [[ "$DATE_RELANCE" >= "$AUJOURDHUI" ]]; then
+          if [[ "$DATE_RELANCE" == "$AUJOURDHUI" || "$DATE_RELANCE" > "$AUJOURDHUI" ]]; then
             npx tsx scripts/videos/rendre.ts --essai rendus/essai-relance "$DATE_RELANCE"
           else
             echo "Campagne passée : le rendu d'essai habituel suffit."
