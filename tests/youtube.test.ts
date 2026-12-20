@@ -133,6 +133,20 @@ describe('contenu du Short', () => {
     expect(vues.size).toBe(cycle);
   });
 
+  it('relance 2027 : trente jours, sujets variés et lien attribuable', () => {
+    const sujets = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const jour = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10);
+      const short = shortDuJour(jour);
+      sujets.add(short.sujet.niche);
+      expect(descriptionDuShort(short, BASE, true)).toContain('utm_campaign=garde-2027');
+      expect(short.sujet.niche).not.toBe('noel');
+    }
+    expect(sujets.size).toBe(7);
+    expect(shortDuJour('2026-12-24').sujet.niche).toBe('noel');
+    expect(descriptionDuShort(shortDuJour('2027-01-24'), BASE, true)).not.toContain('utm_campaign=garde-2027');
+  });
+
   it('est déterministe : le même jour, le même Short', () => {
     expect(shortDuJour('2026-11-03')).toEqual(shortDuJour('2026-11-03'));
   });

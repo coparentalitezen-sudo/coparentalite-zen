@@ -1,4 +1,6 @@
 import { urlVisuelPublic } from './signature';
+import { dansRelance2027, lienRelanceFacebook } from './campagne-2027';
+import { pageDeLaNiche } from './pages-thematiques';
 import { PHRASE_RECHERCHE } from './generateur';
 import { motsDiesePour, NICHE_DU_THEME } from './mots-diese';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -110,13 +112,16 @@ export function histoireDuJour(jour: string): HistoireQuotidienne | null {
   const indice = Math.floor((instant < debutNouvelleRotation ? instant : instant - debutNouvelleRotation) / 86_400_000) % histoires.length;
   const [theme, question, solution] = histoires[indice];
   const scene = SCENES[theme];
+  const appel = dansRelance2027(jour)
+    ? 'Prépare ton organisation familiale pour 2027 : lien dans la bio.'
+    : 'Essaie l’application : lien dans la bio.';
   return {
     jour, theme, question, solution, fichier: scene.fichier,
     texteAlternatif: `${scene.description} Texte : « ${question} » « ${solution} » Installer l’application : www.coparentalitezen.fr. Lien dans ma bio.`,
     // Une seule légende pour Instagram et Facebook. Sur Instagram une adresse
     // n'est pas cliquable (skill ig-caption) : on renvoie à la bio ; Facebook
     // remplace ce renvoi par le lien cliquable (legende-facebook.ts).
-    legende: `${question}\n\n${solution} ${PHRASE_RECHERCHE}\n\nEssaie l’application : lien dans la bio.\n\n${motsDiesePour(NICHE_DU_THEME[theme] ?? 'garde-alternee').join(' ')}`,
+    legende: `${question}\n\n${solution} ${PHRASE_RECHERCHE}\n\n${appel}\n\n${motsDiesePour(NICHE_DU_THEME[theme] ?? 'garde-alternee').join(' ')}`,
   };
 }
 
@@ -163,6 +168,10 @@ export async function assurerVisuelDuJour(
     theme: `quotidien-${jour}-${histoire.theme}`,
     image_url: imageUrl,
     legende: histoire.legende,
+    ...(dansRelance2027(jour) ? {
+      legende_facebook: histoire.legende.replace('lien dans la bio.',
+        lienRelanceFacebook(jour, base, pageDeLaNiche(NICHE_DU_THEME[histoire.theme] ?? 'garde-alternee')?.chemin ?? '/')),
+    } : {}),
     texte_alternatif: histoire.texteAlternatif,
     date_publication: jour,
   }, { onConflict: 'image_url', ignoreDuplicates: true }).select('id');

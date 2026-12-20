@@ -82,6 +82,7 @@ test('inscription : validation du mot de passe trop court', async ({ page }) => 
   await page.getByLabel('Prénom').fill('Test');
   await page.getByLabel('Adresse e-mail').fill('test@exemple.fr');
   await page.getByLabel('Mot de passe').fill('court');
+  await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Créer mon planning' }).click();
   await expect(page.locator('p[role="alert"]')).toContainText('8 caractères');
 });
@@ -213,4 +214,17 @@ test('emploi du temps scolaire : la route d’import refuse un appel non authent
   });
   expect([401, 503]).toContain(r.status());
   expect(r.status()).not.toBe(200);
+});
+
+
+test('campagne 2027 : les liens internes ne remplacent pas la provenance', async ({ page }) => {
+  await page.goto('/calendrier-garde-alternee');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('2027');
+  await expect(page.getByRole('link', { name: 'Créer mon calendrier' })).toHaveAttribute('href', '/quiz');
+  await expect(page.getByRole('link', { name: 'Créer mon espace gratuit' })).toHaveAttribute('href', '/inscription');
+  await page.getByRole('link', { name: 'Créer mon espace gratuit' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Créer mon planning gratuit');
+  await expect(page.getByText('Vous pouvez commencer seul.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Créer mon planning' })).toBeDisabled();
 });
