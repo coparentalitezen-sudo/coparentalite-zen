@@ -3,14 +3,12 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { origineMemorisee } from '@/components/suivi-origine';
 import { apercuRythmeSuggere } from '@/lib/quiz';
 import { modele } from '@/lib/rythmes';
 
 export default function Inscription() {
-  const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,33 +38,38 @@ export default function Inscription() {
       return;
     }
     if (!supabase) {
-      router.push('/app/accueil');
+      setError('Le service d’inscription est temporairement indisponible. Réessayez dans quelques instants.');
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email, password,
-      options: {
-        data: {
-          display_name: name,
-          terms_accepted: true,
-          terms_version: '2026-08-02',
-          privacy_accepted: true,
-          privacy_version: '2026-08-02',
-          // Le contenu qui a fait connaître l'application, s'il est connu.
-          // Lu au moment de l'envoi : une inscription ne doit jamais échouer
-          // parce que cette information manque.
-          ...origineMemorisee(),
+    try {
+      const { error } = await supabase.auth.signUp({
+        email, password,
+        options: {
+          data: {
+            display_name: name,
+            terms_accepted: true,
+            terms_version: '2026-08-02',
+            privacy_accepted: true,
+            privacy_version: '2026-08-02',
+            // Le contenu qui a fait connaître l'application, s'il est connu.
+            // Lu au moment de l'envoi : une inscription ne doit jamais échouer
+            // parce que cette information manque.
+            ...origineMemorisee(),
+          },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    setLoading(false);
-    if (error) {
-      setError('La création du compte n’a pas abouti. Vérifiez l’adresse e-mail saisie et réessayez.');
-      return;
+      });
+      if (error) {
+        setError('La création du compte n’a pas abouti. Vérifiez l’adresse e-mail saisie et réessayez.');
+        return;
+      }
+      setSent(true); // vérification de l'adresse par e-mail (Supabase Auth)
+    } catch {
+      setError('Le service d’inscription est temporairement indisponible. Réessayez dans quelques instants.');
+    } finally {
+      setLoading(false);
     }
-    setSent(true); // vérification de l'adresse par e-mail (Supabase Auth)
   }
 
   return (
@@ -92,6 +95,7 @@ export default function Inscription() {
           <div className="space-y-1">
             <h1 className="font-display text-xl font-semibold">Créer mon planning gratuit</h1>
             <p className="text-xs text-soft">3 mois gratuits · Aucune carte bancaire · Sans engagement</p>
+            <p className="text-sm text-soft">Vous pouvez commencer seul. Après confirmation de votre e-mail, vous pourrez configurer votre foyer et inviter l’autre parent si vous le souhaitez.</p>
           </div>
           {rythme && (
             <p className="rounded-xl bg-muted px-3 py-2 text-sm text-navy-text">

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PagesLiees } from '@/components/pages-liees';
-import { construireLien } from '@/lib/marketing/utm';
 
 /**
  * Page d'entrée sur la recherche réelle des parents séparés.
@@ -24,13 +23,13 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://www.coparental
 const CANONIQUE = new URL('/calendrier-garde-alternee', BASE).toString();
 
 export const metadata: Metadata = {
-  title: 'Calendrier de garde alternée 2026-2027 : créez le vôtre gratuitement',
+  title: 'Calendrier de garde alternée 2027 : créez le vôtre gratuitement',
   description:
     'Créez votre calendrier de garde alternée en cinq questions. Semaines paires '
     + 'et impaires, 2-2-3, 5-2-2-5, vacances scolaires. Gratuit, sans inscription.',
   alternates: { canonical: CANONIQUE },
   openGraph: {
-    title: 'Calendrier de garde alternée 2026-2027',
+    title: 'Calendrier de garde alternée 2027',
     description:
       'Cinq questions, le rythme qui correspond à votre organisation, '
       + 'et votre planning sur quinze jours. Sans créer de compte.',
@@ -77,13 +76,10 @@ const RYTHMES = [
 ];
 
 export default function CalendrierGardeAlternee() {
-  const versQuiz = construireLien(BASE, {
-    source: 'google', campagne: 'seo-calendrier', contenu: 'calendrier-garde-alternee',
-  }, '/quiz');
-
-  const versInscription = construireLien(BASE, {
-    source: 'google', campagne: 'seo-calendrier', contenu: 'calendrier-garde-alternee-bas',
-  }, '/inscription');
+  // Ce sont des liens internes : conserver l’origine de la première visite,
+  // sans fabriquer une nouvelle visite Google quand le parent vient d’un réseau.
+  const versQuiz = '/quiz';
+  const versInscription = '/inscription';
 
   return (
     <main className="mx-auto min-h-dvh max-w-2xl px-4 py-8 sm:py-12">
@@ -93,7 +89,7 @@ export default function CalendrierGardeAlternee() {
             CoparentalitéZen
           </Link>
           <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">
-            Calendrier de garde alternée 2026-2027
+            Calendrier de garde alternée 2027
           </h1>
           <p className="text-lg leading-relaxed text-soft">
             Répondez à cinq questions, découvrez le rythme qui correspond à votre
@@ -107,6 +103,13 @@ export default function CalendrierGardeAlternee() {
             Créer mon calendrier
           </Link>
         </header>
+
+        <section className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <h2 className="font-display text-xl font-semibold">Préparez votre organisation pour 2027</h2>
+          <p className="leading-relaxed text-soft">Choisissez votre rythme, le parent qui commence et les dates de vacances. Vous pouvez commencer seul, même si l’autre parent ne souhaite pas s’inscrire.</p>
+          <p className="text-sm text-soft">Le questionnaire est gratuit et montre un aperçu sur quinze jours. Pour enregistrer votre propre planning, créez un espace : trois mois gratuits, sans carte bancaire.</p>
+          <Link href={versInscription} className="btn btn-primary inline-block">Créer mon espace gratuit</Link>
+        </section>
 
         <section className="space-y-4">
           <h2 className="font-display text-2xl font-semibold">

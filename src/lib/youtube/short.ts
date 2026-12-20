@@ -15,6 +15,7 @@ import { BANQUE, NOEL, type Sujet } from '@/lib/marketing/banque';
 import {
   CHEMIN_PLANNING_NOEL, DEBUT_QUOTIDIEN, DEBUT_VIDEOS, dansCampagneNoel, lienPlanningNoel, rangAccrocheNoel,
 } from '@/lib/marketing/campagne-noel';
+import { DEBUT_RELANCE, dansRelance2027 } from '@/lib/marketing/campagne-2027';
 import { pageDeLaNiche } from '@/lib/marketing/pages-thematiques';
 import { construireLien } from '@/lib/marketing/utm';
 import { dureeVideo } from '@/lib/marketing/video';
@@ -23,6 +24,10 @@ import type { Planche } from '@/lib/marketing/visuel';
 /** Premier jour de la rotation. Le changer décalerait tous les sujets. */
 const ORIGINE = Date.UTC(2026, 9, 1);
 const JOUR_MS = 86_400_000;
+
+// 30 jours de relance, après Noël et après les rendus déjà prêts.
+const ROTATION_RELANCE = ['garde-alternee', 'depenses-partagees', 'vacances-scolaires',
+  'echange-enfants', 'rendez-vous-medicaux', 'ecole-activites', 'communication'] as const;
 
 export const SITE = 'www.coparentalitezen.fr';
 
@@ -51,7 +56,16 @@ export function shortDuJour(jour: string): ShortDuJour {
   const rang = Math.floor((Date.parse(`${jour}T00:00:00Z`) - ORIGINE) / JOUR_MS);
   const n = ((rang % BANQUE.length) + BANQUE.length) % BANQUE.length;
   const tour = Math.floor(rang / BANQUE.length);
-  // Campagne de Noël : un jour sur deux, le Short parle de Noël (accroches en rotation).
+  // Les dates passées et leurs vidéos restent inchangées. La relance privilégie
+  // les fonctionnalités concrètes, sans changer le moteur ni les contrôles de rendu.
+  if (dansRelance2027(jour)) {
+    const index = Math.floor((Date.parse(`${jour}T00:00:00Z`) - Date.parse(`${DEBUT_RELANCE}T00:00:00Z`)) / JOUR_MS);
+    const niche = ROTATION_RELANCE[index % ROTATION_RELANCE.length];
+    const sujet = BANQUE.find((b) => b.niche === niche)!;
+    const accroche = index === 0 ? 'Prépare ta garde pour 2027.' : sujet.accroches[Math.floor(index / ROTATION_RELANCE.length) % sujet.accroches.length];
+    return { jour, sujet, accroche, rang };
+  }
+  // Campagne de Noël : quotidienne pendant la période prévue.
   if (dansCampagneNoel(jour, DEBUT_QUOTIDIEN)) {
     return { jour, sujet: NOEL, accroche: NOEL.accroches[rangAccrocheNoel(jour, NOEL.accroches.length)], rang };
   }
@@ -135,7 +149,7 @@ export function titreDuShort(s: ShortDuJour): string {
 export function lienDuShort(s: ShortDuJour, base: string): string {
   const chemin = s.sujet.niche === NOEL.niche ? CHEMIN_PLANNING_NOEL : pageDeLaNiche(s.sujet.niche)?.chemin ?? '/';
   return construireLien(base, {
-    source: 'youtube', campagne: 'shorts', contenu: `yt-${s.jour}`,
+    source: 'youtube', campagne: dansRelance2027(s.jour) ? 'garde-2027' : 'shorts', contenu: `yt-${s.jour}`,
   }, chemin);
 }
 
@@ -146,6 +160,7 @@ export function descriptionDuShort(s: ShortDuJour, base: string, offreGratuite: 
     ? [`🎄 Noël chez qui ? Ton planning gratuit en 1 minute : ${lienPlanningNoel('youtube', `yt-${s.jour}`, base)}`]
     : [];
   const lignes = [
+    ...(dansRelance2027(s.jour) ? [`Prépare ton organisation familiale pour 2027 : ${lienDuShort(s, base)}`] : []),
     sujet.probleme,
     ...appelNoel,
     '',

@@ -20,7 +20,7 @@ on:
         description: 'Une seule vidéo (ex. yt-2026-11-07), vide = toutes'
         required: false
   pull_request:
-    paths: ['video-gabarit/**', 'scripts/videos/**', 'src/lib/marketing/scenario-video.ts', 'src/lib/marketing/etapes-courtes.ts', 'src/lib/marketing/banque.ts', 'src/lib/marketing/vignettes.ts', '.github/workflows/videos-rendu.yml']
+    paths: ['video-gabarit/**', 'scripts/videos/**', 'src/lib/marketing/scenario-video.ts', 'src/lib/marketing/etapes-courtes.ts', 'src/lib/marketing/banque.ts', 'src/lib/marketing/vignettes.ts', 'src/lib/youtube/short.ts', 'src/lib/marketing/campagne-2027.ts', '.github/workflows/videos-rendu.yml']
   push:
     branches: [feat/videos-animees]
     paths: ['video-gabarit/**', 'scripts/videos/**', '.github/workflows/videos-rendu.yml']
@@ -100,6 +100,22 @@ jobs:
           NODE_OPTIONS: --conditions=react-server
         run: npx tsx scripts/videos/rendre.ts --essai rendus/essai "$(TZ=Europe/Paris date -d tomorrow +%F)"
 
+      # La campagne à venir doit être validée avant sa mise en ligne.
+      # Cette étape reste un essai local au runner : aucune écriture Supabase,
+      # aucun secret de publication. Elle n'intervient que sur une PR.
+      - name: Rendu d'essai du lancement 2027 (sans publication)
+        if: github.event_name == 'pull_request'
+        env:
+          NODE_OPTIONS: --conditions=react-server
+        run: |
+          DATE_RELANCE="$(npx tsx -e "import { DEBUT_RELANCE } from './src/lib/marketing/campagne-2027'; console.log(DEBUT_RELANCE)")"
+          AUJOURDHUI="$(TZ=Europe/Paris date +%F)"
+          if [[ "$DATE_RELANCE" == "$AUJOURDHUI" || "$DATE_RELANCE" > "$AUJOURDHUI" ]]; then
+            npx tsx scripts/videos/rendre.ts --essai rendus/essai-relance "$DATE_RELANCE"
+          else
+            echo "Campagne passée : le rendu d'essai habituel suffit."
+          fi
+
       - name: Banc vocal (toutes les phrases de la banque)
         if: always() && (github.event_name == 'pull_request' || github.event_name == 'push')
         env:
@@ -116,6 +132,7 @@ jobs:
             rendus/essai/affiche.jpg
             rendus/essai/sous-titres.srt
             rendus/essai/controles.json
+            rendus/essai-relance/
           retention-days: 14
 
       - name: Rendu des vidéos à publier
